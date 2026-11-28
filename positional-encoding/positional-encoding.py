@@ -5,13 +5,12 @@ def positional_encoding(seq_len: int, d_model: int, base: float = 10000.0) -> np
     """
     Returns a NumPy array of shape (seq_len, d_model).
     """
-    pe = np.zeros((seq_len, d_model), dtype=np.float64)
+    pe = np.zeros((seq_len, d_model), dtype=float)
 
-    for pos in range(seq_len):
-        for j in range(d_model):
-            if j % 2 == 0:
-                pe[pos][j] = np.sin(pos / (base**(j / d_model)))
-            else:
-                pe[pos][j] = np.cos(pos / (base**((j-1) / d_model)))
+    pos = np.arange(0, seq_len, 1).reshape(-1,1)
+    div = np.power(base, np.arange(0, d_model, 2) / d_model)
+
+    pe[:, 0:d_model:2] = np.sin(pos / div)
+    pe[:, 1:d_model:2] = np.cos(pos / div[:pe[:, 1:d_model:2].shape[1]])
 
     return pe
